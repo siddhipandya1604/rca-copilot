@@ -26,6 +26,8 @@ export interface AiState {
   sourceText: string;
   filename: string | null;
   error: string | null;
+  /** The run whose events are still wanted; cleared by `resetAi`. */
+  requestId: string | null;
 }
 
 const initialState: AiState = {
@@ -34,15 +36,18 @@ const initialState: AiState = {
   sourceText: '',
   filename: null,
   error: null,
+  requestId: null,
 };
 
 /** Streams the analysis and writes the result into the form when it arrives. */
 export const runAnalysis = createAsyncThunk<void, void, { state: { ai: AiState } }>(
   'ai/runAnalysis',
-  async (_, { dispatch, getState }) => {
+  async (_, { dispatch, getState, requestId }) => {
     const { sourceText, filename } = getState().ai;
     let failure: string | null = null;
     await streamAnalysis({ text: sourceText, filename }, (event) => {
+      // The user has moved to another investigation: never write into its form.
+      if (getState().ai.requestId !== requestId) return;
       if (event.event === 'progress') dispatch(stepCompleted(event.node));
       else if (event.event === 'result') dispatch(applyAnalysis(event.data));
       else failure = event.message;
@@ -66,15 +71,18 @@ const aiSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(runAnalysis.pending, (state) => {
+      .addCase(runAnalysis.pending, (state, action) => {
+        state.requestId = action.meta.requestId;
         state.status = 'analyzing';
         state.completedNodes = [];
         state.error = null;
       })
-      .addCase(runAnalysis.fulfilled, (state) => {
+      .addCase(runAnalysis.fulfilled, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
         state.status = 'done';
       })
       .addCase(runAnalysis.rejected, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
         state.status = 'error';
         state.error = action.error.message ?? 'The analysis failed.';
       });

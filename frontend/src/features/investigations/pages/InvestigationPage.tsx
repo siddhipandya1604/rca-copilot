@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 
 import { errorMessage, useGetInvestigationQuery } from '../../../services/api';
-import { useAppDispatch } from '../../../store/hooks';
+import { useAppDispatch, useAppStore } from '../../../store/hooks';
 import { AiPanel } from '../../ai-panel/components/AiPanel';
 import { resetAi } from '../../ai-panel/aiSlice';
 import { CapaSection } from '../../capa/components/CapaSection';
@@ -17,14 +17,14 @@ import { loadInvestigation, resetForm } from '../formSlice';
 export function InvestigationPage() {
   const { id } = useParams<{ id: string }>();
   const dispatch = useAppDispatch();
+  const store = useAppStore();
   const { data, error, isLoading } = useGetInvestigationQuery(id ?? '', { skip: !id });
 
   useEffect(() => {
-    if (!id) {
-      dispatch(resetForm());
-      dispatch(resetAi());
-    }
-  }, [id, dispatch]);
+    if (!id) dispatch(resetForm());
+    // Saving a new investigation changes the URL but not what is shown, so keep the AI panel.
+    if (!id || id !== store.getState().form.id) dispatch(resetAi());
+  }, [id, dispatch, store]);
 
   useEffect(() => {
     if (data) dispatch(loadInvestigation(data));

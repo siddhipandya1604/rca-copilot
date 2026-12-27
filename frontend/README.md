@@ -29,4 +29,4 @@ npm run lint && npm run typecheck
 
 ## Data flow
 
-AI panel → `runAnalysis` thunk → `streamAnalysis` (SSE) → each `progress` event ticks a step → the `result` event dispatches `applyAnalysis`, which replaces the form and marks filled header fields as AI-sourced. Editing a field flips its badge to *Edited*; editing a row sets its `origin` to `user`. Save sends the form to `POST/PUT /investigations`.
+AI panel → `runAnalysis` thunk → `streamAnalysis` (SSE) → each `progress` event ticks a step → the `result` event dispatches `applyAnalysis`, which replaces the form and marks filled header fields as AI-sourced. Editing a field flips its badge to *Edited*; editing a row sets its `origin` to `user`. Opening a different investigation resets the AI panel, and results from a run started earlier are ignored. Save sends the form to `POST/PUT /investigations`.
