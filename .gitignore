@@ -1,0 +1,36 @@
+# secrets / env
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+htmlcov/
+
+# node
+node_modules/
+dist/
+coverage/
+
+# sample documents and recordings (kept local)
+docs/sample-inputs/
+*.mp4
+*.mov
+
+# os / ide
+.DS_Store
+Thumbs.db
+.idea/
+
+# local dev databases
+*.db
+
+# test and build output
+.coverage
+*.tsbuildinfo
